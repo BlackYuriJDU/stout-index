@@ -22,6 +22,8 @@ from pathlib import Path
 
 import aiohttp
 import zstandard as zstd
+from cvss import CVSS3, CVSS4
+from cvss.exceptions import CVSSError
 
 # Configure logging
 logging.basicConfig(
@@ -136,21 +138,44 @@ async def query_osv(
             return []
 
 
+def _cvss_rating(score: float) -> str | None:
+    """The CVSS qualitative rating of a base score (the same scale for v3 and v4)."""
+    if score >= 9.0:
+        return "critical"
+    if score >= 7.0:
+        return "high"
+    if score >= 4.0:
+        return "medium"
+    if score > 0.0:
+        return "low"
+    return None
+
+
+def _cvss_severity(severities: list[dict]) -> str | None:
+    """The rating of the best CVSS vector: v4 first, then v3.
+
+    CVSS_V2 entries are skipped: OSV rarely has them without a v3 vector,
+    and v2 uses a different rating scale.
+    """
+    calculators = {"CVSS_V4": CVSS4, "CVSS_V3": CVSS3}
+    for kind, calculator in calculators.items():
+        for sev in severities:
+            if sev.get("type") != kind:
+                continue
+            try:
+                score = float(calculator(sev.get("score", "")).base_score)
+            except CVSSError:
+                continue
+            if rating := _cvss_rating(score):
+                return rating
+    return None
+
+
 def extract_severity(vuln: dict) -> str | None:
     """Extract severity from vulnerability data."""
-    # Try CVSS v3 first
-    if severities := vuln.get("severity", []):
-        for sev in severities:
-            if sev.get("type") == "CVSS_V3":
-                score_str = sev.get("score", "")
-                # Parse CVSS vector string to get base score
-                if "CVSS:3" in score_str:
-                    # Fallback to classification from vector components
-                    if any(x in score_str for x in ["A:H", "C:H", "I:H"]):
-                        return "high"
-                    elif any(x in score_str for x in ["A:L", "C:L", "I:L"]):
-                        return "low"
-                    return "medium"
+    # Compute the CVSS base score from the vector (v4, then v3)
+    if severity := _cvss_severity(vuln.get("severity") or []):
+        return severity
 
     # Try database_specific severity
     if db_specific := vuln.get("database_specific", {}):

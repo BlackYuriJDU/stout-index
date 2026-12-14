@@ -8,10 +8,16 @@ dependencies = [
     "aiohttp>=3.9.0",
     "zstandard>=0.22.0",
     "cryptography>=42.0.0",
+    "cvss>=3.2",
 ]
 
 [dependency-groups]
 dev = [
     "ruff>=0.1.0",
     "mypy>=1.8.0",
+    "pytest>=8.0",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
