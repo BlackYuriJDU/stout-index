@@ -1,12 +1,12 @@
 # stout-index
 
-**The pre-computed package index that powers [stout](https://github.com/neul-labs/stout) — a drop-in replacement for the Homebrew CLI that's 10-100x faster.** This repo ships ready-to-query formula, cask, Linux-app, and vulnerability indexes so stout can search and resolve packages instantly instead of parsing Ruby at runtime.
+**The pre-computed package index that powers [stout](https://github.com/neul-labs/stout) — a fast, Rust-based drop-in replacement for the Homebrew CLI.** This repo ships ready-to-query formula, cask, Linux-app, and vulnerability indexes so stout can search and resolve packages instantly instead of parsing Ruby at runtime.
 
 **[stout website](https://stout.neullabs.com) · [Documentation](https://docs.neullabs.com/stout) · [Neul Labs](https://www.neullabs.com)**
 
 ## Overview
 
-This repository contains pre-processed package metadata that stout downloads for instant searches and queries. By pre-computing indexes at build time rather than runtime, stout achieves 10-100x faster operations than traditional package managers.
+This repository contains pre-processed package metadata that stout downloads for instant searches and queries. By pre-computing indexes at build time rather than runtime, stout answers searches and queries much faster than traditional package managers (a reproducible benchmark is tracked in [neul-labs/stout#31](https://github.com/neul-labs/stout/issues/31)).
 
 ## Index Structure
 
@@ -180,7 +180,7 @@ stout-index powers [stout](https://github.com/neul-labs/stout), part of the Neul
 
 | Project | What it does |
 |---------|--------------|
-| [stout](https://github.com/neul-labs/stout) | A drop-in replacement for the Homebrew CLI that's 10-100x faster. |
+| [stout](https://github.com/neul-labs/stout) | A fast, Rust-based drop-in replacement for the Homebrew CLI. |
 | [recurl](https://github.com/neul-labs/recurl) | curl that just works — drop-in replacement with automatic anti-bot bypass. |
 | [rewget](https://github.com/neul-labs/rewget) | wget, but it works everywhere. |
 | [stratafs](https://github.com/neul-labs/stratafs) | A semantic filesystem for AI-era search. |
